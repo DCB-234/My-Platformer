@@ -16,6 +16,8 @@ class ChunkManager:
         self.terrain_generator = PerlinNoise(self.world_seed)
         self.cave_generator = CaveGenerator(self.world_seed, self.terrain_generator)
 
+        self.entities_to_transfer: list = []
+
     def update_chunks(self, player_chunk, render_distance) -> None:
         chunk_x, chunk_y = player_chunk
 
@@ -70,8 +72,13 @@ class ChunkManager:
         )
 
     def tick(self, world, game_rules) -> None:
+        self.entities_to_transfer = []
+
         for chunk in self.chunks.values():
             chunk.tick(world, game_rules)
+
+        for entity in self.entities_to_transfer:
+            self.transfer_entity(entity)
 
     def transfer_entity(self, entity) -> None:
         new_chunk_pos = self.world.world_to_chunk_pos(entity.position.world_pos)
@@ -82,6 +89,10 @@ class ChunkManager:
             return
 
         chunk.entities.append(entity)
+
+    def queue_entity_transfer(self, entities: list) -> None:
+        for entity in entities:
+            self.entities_to_transfer.append(entity)
 
     def spawn_entity(self, entity) -> None:
         if entity is None:

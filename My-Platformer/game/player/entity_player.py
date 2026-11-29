@@ -30,21 +30,7 @@ class EntityPlayer(EntityLiving):
 
         self.inventory = ContainerInventory()
 
-        self.inventory.add_item(ItemType.BEDROCK, amount=2)
-        self.inventory.add_item(ItemType.DIRT, amount=5)
-        self.inventory.add_item(ItemType.GLASS, amount=10)
-        self.inventory.add_item(ItemType.GRASS, amount=15)
-        self.inventory.add_item(ItemType.LEAVES_OAK, amount=20)
-        self.inventory.add_item(ItemType.LOG_OAK, amount=25)
-        self.inventory.add_item(ItemType.PLANKS_OAK, amount=30)
-        self.inventory.add_item(ItemType.COBBLESTONE, amount=35)
-        self.inventory.add_item(ItemType.STONE, amount=64)
-        self.inventory.add_item(ItemType.COAL_ORE, amount=45)
-        self.inventory.add_item(ItemType.IRON_ORE, amount=50)
-        self.inventory.add_item(ItemType.COAL, amount=61)
-        self.inventory.add_item(ItemType.IRON_INGOT, amount=64)
-        self.inventory.add_item(ItemType.RAW_IRON)
-        self.inventory.add_item(ItemType.STICK)
+        self.inventory.add_item(ItemType.STICK, amount=200)
 
         # NOTE: only .png images work
         BASE_DIR = pathlib.Path(__file__).resolve().parents[1]
@@ -85,7 +71,7 @@ class EntityPlayer(EntityLiving):
             max_arm_angle = self.max_walk_progress - 10
             min_arm_angle = -self.max_walk_progress + 10
 
-            sin_val = (math.sin(self.walk_progress * 2 * math.pi) + 1) / 2
+            sin_val = (math.sin(self.interp_walk_progress * 2 * math.pi) + 1) / 2
             leg_angle = min_leg_angle + (max_leg_angle - min_leg_angle) * sin_val
             arm_angle = min_arm_angle + (max_arm_angle - min_arm_angle) * sin_val
         else:

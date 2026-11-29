@@ -9,8 +9,8 @@ class EntityItemStack(Entity):
     def __init__(
         self,
         item_type: ItemType,
-        start_pos: pygame.Vector2=pygame.Vector2(0,0),
-        start_speed: pygame.Vector2=pygame.Vector2(0,0),
+        start_pos: None,
+        start_speed: None,
         stack_size: int = 1
     ):
         super().__init__(hitbox=pygame.Rect(0,0,16,16), start_pos=start_pos, start_speed=start_speed)
@@ -50,15 +50,15 @@ class EntityItemStack(Entity):
             if entity == self:
                 continue
 
-            if (
-                isinstance(entity, EntityItemStack)
-                and self.item_type == entity.item_type
-            ):
-                self.attempt_combine_entity_item_stack(entity)
+            self.attempt_combine_entity_item_stack(entity)
 
     def attempt_combine_entity_item_stack(self, entity_item_stack) -> None:
 
-        if time.time() - entity_item_stack.spawn_time < 5.0:
+        if (
+            not isinstance(entity_item_stack, EntityItemStack)
+            or time.time() - entity_item_stack.spawn_time < 5.0
+            or self.item_type != entity_item_stack.item_type
+        ):
             return
 
         new_stack_size = min(self.stack_size + entity_item_stack.stack_size, self.MAX_STACK_SIZE)

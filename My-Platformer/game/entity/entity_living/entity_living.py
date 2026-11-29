@@ -4,9 +4,9 @@ import pygame
 class EntityLiving(Entity):
     def __init__(
         self, 
-        hitbox, 
-        start_pos: pygame.Vector2 = pygame.Vector2(0,0), 
-        start_speed: pygame.Vector2 = pygame.Vector2(0,0)
+        hitbox,
+        start_pos: pygame.Vector2 = None,
+        start_speed: pygame.Vector2 = None
     ):
         super().__init__(hitbox = hitbox, start_pos = start_pos, start_speed = start_speed)
 

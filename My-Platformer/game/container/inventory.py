@@ -1,30 +1,32 @@
 from game.item.item_stack import ItemStack
 from game.item.item_type import ItemType
+from game.item.item_registry import ITEM_DEFINITIONS
 
 class Inventory:
     def __init__(self, INVENTORY_SIZE):
         self.INVENTORY_SIZE: int = INVENTORY_SIZE
         self.slots: list = [None for _ in range(self.INVENTORY_SIZE)]
 
-    def add_item(self, item_type:ItemType, slot_index:int=None, amount=1) -> int:
+    def add_item(self, item_type: ItemType, slot_index: int=None, amount=1) -> int:
 
         if amount <= 0:
             return 0
 
         if slot_index is not None:
-            if slot_index >= self.INVENTORY_SIZE:
+            if slot_index >= self.INVENTORY_SIZE or slot_index < 0:
                 return amount
 
             slot = self.slots[slot_index]
 
             # Empty slot
             if not slot:
-                self.create_new_stack(amount, item_type, slot_index)
-                return 0
+                left_over = self.create_new_stack(amount, item_type, slot_index)
+                return left_over
 
             # Add to existing stack
             if slot.item_type == item_type:
-                return slot.add_item(amount=amount)
+                left_over = slot.add_item(amount=amount)
+                return left_over
 
             return amount
 
@@ -34,19 +36,25 @@ class Inventory:
                 continue
 
             if slot.item_type == item_type and not slot.is_full():
-                amount = slot.add_item(amount=amount)
-                if amount == 0:
-                    return 0
+                left_over = slot.add_item(amount=amount)
+
+                if self.is_item_addition_available:
+                    return self.add_item(item_type=item_type, amount=left_over)
 
         # Choose first available empty slot
         for i, slot in enumerate(self.slots):
             if slot is None:
-                self.create_new_stack(amount, item_type, i)
-                return 0
+                left_over = self.create_new_stack(amount, item_type, i)
+
+                if self.is_item_addition_available:
+                    return self.add_item(item_type=item_type, amount=left_over)
 
         return amount
 
     def transfer_stack(self, slot_index: int, new_slot_index: int, container=None) -> None:
+        if new_slot_index == slot_index:
+            return
+
         if container is None:
             container = self
 
@@ -63,10 +71,27 @@ class Inventory:
         else:
             slot.stack_size = remaining_amount
 
-    def create_new_stack(self, stack_size: int, item_type: ItemType, slot_index: int) -> None:
+    def create_new_stack(self, amount: int, item_type: ItemType, slot_index: int) -> int:
+        """Creates an ItemStack object on a slot and returns how much couldn't be added"""
+
+        new_stack_size = min(amount, ITEM_DEFINITIONS[item_type].MAX_STACK_SIZE)
+        d_stack_size = amount - new_stack_size
+
         self.slots[slot_index] = ItemStack(
-            stack_size=stack_size, item_type=item_type
+            stack_size=new_stack_size, item_type=item_type
         )
+
+        return d_stack_size
 
     def is_in_boundary(self, *indexes) -> bool:
         return all(0<=index<self.INVENTORY_SIZE for index in indexes)
+
+    def is_item_addition_available(self, item_type: ItemType) -> bool:
+        for slot in self.slots:
+            if slot is None:
+                return True
+
+            if slot.item_type == item_type and not slot.is_full():
+                return True
+
+        return False

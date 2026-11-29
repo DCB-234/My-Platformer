@@ -76,8 +76,10 @@ class Chunk:
             and not entity.needs_removal
         ]
 
-        for entity in entities_to_transfer.values():
-            world.chunk_manager.transfer_entity(entity)
+        if entities_to_transfer is None:
+            return
+
+        world.chunk_manager.queue_entity_transfer(entities_to_transfer.values())
 
     def insert_block(self, block_type: BlockType, pos: tuple) -> None:
         ix, iy = pos
@@ -92,6 +94,10 @@ class Chunk:
     def break_block(self, pos, context) -> None:
         ix, iy = pos
         block = self.blocks[iy][ix]
+
+        if block.block_type == BlockType.AIR:
+            return
+
         block.on_block_break(context)
 
         self.blocks[iy][ix] = Block(BlockType.AIR)
