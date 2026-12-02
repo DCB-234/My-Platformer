@@ -1,17 +1,19 @@
-import pygame
-import math
-import pathlib
 from game.entity.skin_base import SkinBase
 from game.item.item_type import ItemType
 from game.container.containers.container_inventory import ContainerInventory
 from game.entity.entity_living.entity_living import EntityLiving
 from game.entity.entity_item_stack import EntityItemStack
+import pygame
+import math
+import pathlib
+import time
 
 class EntityPlayer(EntityLiving):
     def __init__(self):
         super().__init__(
             hitbox = pygame.Rect(0, 0, 8, 64),
-            start_pos = pygame.Vector2(0,0)
+            start_pos = pygame.Vector2(0,0),
+            center_offset_y = -15
         )
 
         self.is_crouching: bool = False
@@ -30,7 +32,8 @@ class EntityPlayer(EntityLiving):
 
         self.inventory = ContainerInventory()
 
-        self.inventory.add_item(ItemType.STICK, amount=200)
+        self.inventory.add_item(ItemType.STICK, amount=20)
+        self.inventory.add_item(ItemType.PLANKS_OAK, amount=65)
 
         # NOTE: only .png images work
         BASE_DIR = pathlib.Path(__file__).resolve().parents[1]
@@ -125,6 +128,8 @@ class EntityPlayer(EntityLiving):
 
         super().apply_vertical_physics(world, game_rules)
         self.apply_horizontal_physics(world, game_rules)
+
+        self.search_pickup_items(world)
 
     def apply_horizontal_physics(self, world, game_rules) -> None:
         # Apply horizontal movement
@@ -222,10 +227,33 @@ class EntityPlayer(EntityLiving):
         entity_item_stack = EntityItemStack(
             item_type = current_item_stack.item_type,
             start_pos = head_pos,
-            start_speed = start_speed
+            start_speed = start_speed,
+            MIN_PICKUP_TIME = 3.0
         )
 
         world.spawn_entity(entity_item_stack)
 
         if current_item_stack.stack_size < 1:
             self.inventory.slots[self.current_hotbar_slot] = None
+
+    def search_pickup_items(self, world) -> None:
+        entities = world.get_entities_in_radius(self.position.center, 40)
+
+        for entity in entities:
+            if isinstance(entity, EntityItemStack):
+                self.attempt_pickup_item(world, entity)
+
+    def attempt_pickup_item(self, world, entity) -> None:
+        if entity.time_since_spawn() <= entity.MIN_PICKUP_TIME:
+            return
+
+        leftover = self.inventory.add_item(
+            item_type = entity.item_type,
+            amount = entity.stack_size
+        )
+
+        d_stack_size = entity.stack_size - leftover
+        entity.stack_size -= d_stack_size
+
+        if entity.stack_size <= 0:
+            entity.position.pos = self.position.center

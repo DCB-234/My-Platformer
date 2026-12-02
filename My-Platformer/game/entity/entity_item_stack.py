@@ -1,30 +1,40 @@
 from game.entity.entity import Entity
 from game.item.item_type import ItemType
 from game.item.item_registry import ITEM_DEFINITIONS
+from game.item.item_stack import ItemStack
 import time
 import pygame
 import math
 
-class EntityItemStack(Entity):
+class EntityItemStack(Entity, ItemStack):
     def __init__(
         self,
         item_type: ItemType,
-        start_pos: None,
-        start_speed: None,
-        stack_size: int = 1
+        start_pos: pygame.Vector2=None,
+        start_speed: pygame.Vector2=None,
+        stack_size: int = 1,
+        MIN_PICKUP_TIME: float = 0.0
     ):
-        super().__init__(hitbox=pygame.Rect(0,0,16,16), start_pos=start_pos, start_speed=start_speed)
+        super().__init__(
+            hitbox=pygame.Rect(0,0,16,16), 
+            start_pos=start_pos, 
+            start_speed=start_speed,
+            stack_size = stack_size,
+            item_type = item_type
+        )
+
         self.stack_size = stack_size
         self.item_type = item_type
         self.spawn_time = time.time()
 
-        self.max_anim_time: int = 20
+        self.MAX_ANIM_TIME: int = 20
         self.anim_time: int = 0
         self.anim_progress: float = 0.0
         self.prev_anim_progress: float = 0.0
         self.interp_anim_progress: float = 0.0
 
         self.MAX_STACK_SIZE: int = ITEM_DEFINITIONS[self.item_type].MAX_STACK_SIZE
+        self.MIN_PICKUP_TIME: float = MIN_PICKUP_TIME
 
     def tick_update(self, world, game_rules) -> None:
         if time.time() - self.spawn_time > 300.0 or self.stack_size <= 0:
@@ -34,10 +44,11 @@ class EntityItemStack(Entity):
         super().tick_update(world, game_rules)
         self.update_anim_progress()
 
-        if time.time() - self.spawn_time < 5.0:
-            return
-
-        if self.stack_size >= self.MAX_STACK_SIZE:
+        if (
+            time.time() - self.spawn_time < self.MIN_PICKUP_TIME
+            or self.stack_size >= self.MAX_STACK_SIZE
+            or self.position.speed.magnitude() != 0
+        ):
             return
 
         SEARCH_RADIUS = 25
@@ -56,7 +67,7 @@ class EntityItemStack(Entity):
 
         if (
             not isinstance(entity_item_stack, EntityItemStack)
-            or time.time() - entity_item_stack.spawn_time < 5.0
+            or entity_item_stack.time_since_spawn() <= entity_item_stack.MIN_PICKUP_TIME
             or self.item_type != entity_item_stack.item_type
         ):
             return
@@ -72,11 +83,11 @@ class EntityItemStack(Entity):
     def update_anim_progress(self) -> None:
         self.anim_time += 1
 
-        if self.anim_time == self.max_anim_time:
+        if self.anim_time == self.MAX_ANIM_TIME:
             self.anim_time = 0
 
         self.prev_anim_progress = self.anim_progress
-        self.anim_progress = self.anim_time / self.max_anim_time
+        self.anim_progress = self.anim_time / self.MAX_ANIM_TIME
 
     def interpolate(self, partial_tick: float) -> None:
         super().interpolate(partial_tick)
@@ -95,3 +106,6 @@ class EntityItemStack(Entity):
         entity_rect.midbottom = midbottom
 
         screen.blit(entity_surface, entity_rect)
+
+    def time_since_spawn(self) -> float:
+        return time.time() - self.spawn_time

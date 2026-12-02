@@ -6,9 +6,15 @@ class EntityLiving(Entity):
         self, 
         hitbox,
         start_pos: pygame.Vector2 = None,
-        start_speed: pygame.Vector2 = None
+        start_speed: pygame.Vector2 = None,
+        center_offset_y: int = None
     ):
-        super().__init__(hitbox = hitbox, start_pos = start_pos, start_speed = start_speed)
+        super().__init__(
+            hitbox = hitbox, 
+            start_pos = start_pos, 
+            start_speed = start_speed, 
+            center_offset_y = center_offset_y
+        )
 
         self.walk_time: int = 0
         self.walk_progress: float = 0.0

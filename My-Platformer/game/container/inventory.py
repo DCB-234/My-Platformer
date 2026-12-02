@@ -38,7 +38,7 @@ class Inventory:
             if slot.item_type == item_type and not slot.is_full():
                 left_over = slot.add_item(amount=amount)
 
-                if self.is_item_addition_available:
+                if self.is_item_addition_available(item_type):
                     return self.add_item(item_type=item_type, amount=left_over)
 
         # Choose first available empty slot
@@ -46,17 +46,17 @@ class Inventory:
             if slot is None:
                 left_over = self.create_new_stack(amount, item_type, i)
 
-                if self.is_item_addition_available:
+                if self.is_item_addition_available(item_type):
                     return self.add_item(item_type=item_type, amount=left_over)
 
         return amount
 
     def transfer_stack(self, slot_index: int, new_slot_index: int, container=None) -> None:
-        if new_slot_index == slot_index:
-            return
-
         if container is None:
             container = self
+
+        if container == self and slot_index == new_slot_index:
+            return
 
         if not self.is_in_boundary(slot_index) or not container.is_in_boundary(new_slot_index):
             return

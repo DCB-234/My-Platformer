@@ -27,6 +27,7 @@ class BlockDefinition:
         entity_item_stack = EntityItemStack(
             item_type = item_type,
             start_pos = pygame.Vector2(block_pos.x + 16, block_pos.y + 16),
-            start_speed = pygame.Vector2(random.randint(-3,3), 10)
+            start_speed = pygame.Vector2(random.randint(-3,3), 10),
+            MIN_PICKUP_TIME = 0.3
         )
         context.world.spawn_entity(entity_item_stack)

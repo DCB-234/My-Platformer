@@ -28,9 +28,10 @@ class ItemStack:
         d_stack_size = new_stack_size - self.stack_size
         left_over = amount - d_stack_size
 
+        self.stack_size = new_stack_size
         return left_over
 
-    def remove_item(self, amount: int=1) -> None:
+    def remove_item(self, amount: int=1) -> int:
         """Returns how much couldn't be removed from the item_stack"""
 
         if amount <= 0:
@@ -41,6 +42,7 @@ class ItemStack:
         d_stack_size = self.stack_size - new_stack_size
         left_over = amount - d_stack_size
 
+        self.stack_size = new_stack_size
         return left_over
 
     def is_full(self) -> bool:

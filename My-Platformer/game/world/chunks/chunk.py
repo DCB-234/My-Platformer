@@ -76,9 +76,6 @@ class Chunk:
             and not entity.needs_removal
         ]
 
-        if entities_to_transfer is None:
-            return
-
         world.chunk_manager.queue_entity_transfer(entities_to_transfer.values())
 
     def insert_block(self, block_type: BlockType, pos: tuple) -> None:
